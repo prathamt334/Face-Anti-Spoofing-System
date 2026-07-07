@@ -1,0 +1,216 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mt-4">
+    <!-- Page Header -->
+    <div class="row mb-4">
+        <div class="col">
+            <h1 class="display-5 fw-bold text-primary">
+                <i class="fas fa-info-circle me-2"></i>About the Project
+            </h1>
+            <p class="lead">Learn about our Face Anti-Spoofing System and the team behind it</p>
+        </div>
+    </div>
+
+    <!-- Project Overview -->
+    <div class="row mb-5">
+        <div class="col-lg-8">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-project-diagram me-2"></i>Project Overview
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <p>
+                        The <strong>Face Anti-Spoofing System</strong> is an advanced biometric security solution 
+                        designed to protect face recognition systems from various spoofing attacks. Using cutting-edge 
+                        deep learning techniques, our system can distinguish between real human faces and presentation 
+                        attacks such as photos, videos, and 3D masks.
+                    </p>
+                    
+                    <h6 class="mt-4">Key Features:</h6>
+                    <ul>
+                        <li><strong>Real-time Detection:</strong> Instant analysis with sub-second response time</li>
+                        <li><strong>Multi-Attack Protection:</strong> Defense against photos, videos, and 3D masks</li>
+                        <li><strong>High Accuracy:</strong> 95%+ detection accuracy across various scenarios</li>
+                        <li><strong>User-Friendly Interface:</strong> Intuitive web-based dashboard</li>
+                        <li><strong>Scalable Architecture:</strong> Easy integration with existing systems</li>
+                    </ul>
+
+                    <h6 class="mt-4">Technical Stack:</h6>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <ul>
+                                <li><strong>Backend:</strong> Flask Web Framework</li>
+                                <li><strong>AI/ML:</strong> TensorFlow, Keras</li>
+                                <li><strong>Computer Vision:</strong> OpenCV</li>
+                                <li><strong>Frontend:</strong> HTML5, CSS3, JavaScript</li>
+                            </ul>
+                        </div>
+                        <div class="col-md-6">
+                            <ul>
+                                <li><strong>Model Architecture:</strong> CNN with MobileNetV2</li>
+                                <li><strong>Data Processing:</strong> NumPy, Pandas</li>
+                                <li><strong>Visualization:</strong> Matplotlib, Chart.js</li>
+                                <li><strong>Deployment:</strong> Flask Server</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-4">
+            <div class="card">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-bullseye me-2"></i>Project Objectives
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="objective-item mb-3">
+                        <div class="d-flex align-items-start">
+                            <i class="fas fa-shield-alt text-success me-3 mt-1"></i>
+                            <div>
+                                <h6 class="mb-1">Enhanced Security</h6>
+                                <p class="small mb-0">Prevent unauthorized access through spoofing attacks</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="objective-item mb-3">
+                        <div class="d-flex align-items-start">
+                            <i class="fas fa-bolt text-warning me-3 mt-1"></i>
+                            <div>
+                                <h6 class="mb-1">Real-time Performance</h6>
+                                <p class="small mb-0">Sub-second detection for seamless user experience</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="objective-item mb-3">
+                        <div class="d-flex align-items-start">
+                            <i class="fas fa-brain text-info me-3 mt-1"></i>
+                            <div>
+                                <h6 class="mb-1">AI-Powered Detection</h6>
+                                <p class="small mb-0">Leverage deep learning for accurate classification</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="objective-item">
+                        <div class="d-flex align-items-start">
+                            <i class="fas fa-users text-primary me-3 mt-1"></i>
+                            <div>
+                                <h6 class="mb-1">User Accessibility</h6>
+                                <p class="small mb-0">Intuitive interface for easy adoption</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Team Section -->
+    <div class="row mb-5">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header bg-dark text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-users me-2"></i>Development Team
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        {% for member in team %}
+                        <div class="col-md-4 mb-4">
+                            <div class="team-member text-center">
+                                <div class="member-avatar mb-3">
+                                    <div class="avatar-placeholder bg-primary text-white rounded-circle d-inline-flex align-items-center justify-content-center" 
+                                         style="width: 80px; height: 80px; font-size: 2rem;">
+                                        <i class="fas fa-user"></i>
+                                    </div>
+                                </div>
+                                <h5 class="mb-1">{{ member.name }}</h5>
+                                <p class="text-muted mb-1">{{ member.role }}</p>
+                                <p class="small text-muted">ID: {{ member.id }}</p>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Project Guide -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-chalkboard-teacher me-2"></i>Project Guidance
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row align-items-center">
+                        <div class="col-md-2 text-center">
+                            <div class="guide-avatar bg-info text-white rounded-circle d-inline-flex align-items-center justify-content-center" 
+                                 style="width: 80px; height: 80px; font-size: 2rem;">
+                                <i class="fas fa-user-tie"></i>
+                            </div>
+                        </div>
+                        <div class="col-md-10">
+                            <h4 class="text-info">{{ guide }}</h4>
+                            <p class="mb-2"><strong>Project Guide & Mentor</strong></p>
+                            <p class="mb-0">
+                                We extend our sincere gratitude to {{ guide }} for their invaluable guidance, 
+                                mentorship, and support throughout the development of this project. Their expertise 
+                                and insights have been instrumental in shaping this system into a robust and 
+                                effective solution for face anti-spoofing.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Institution Information -->
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header bg-secondary text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-university me-2"></i>Institution Information
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-8">
+                            <h5>PCET's Pimpri Chinchwad University</h5>
+                            <p class="mb-2"><strong>Department of Computer Science and Engineering (AIML)</strong></p>
+                            <p class="mb-1"><strong>Course:</strong> Technical Seminar</p>
+                            <p class="mb-1"><strong>Program:</strong> B.Tech in Artificial Intelligence & Machine Learning</p>
+                            <p class="mb-0"><strong>Academic Year:</strong> 2023-2024</p>
+                        </div>
+                        <div class="col-md-4 text-md-end">
+                            <div class="institution-logo-placeholder bg-light rounded p-3 d-inline-block">
+                                <i class="fas fa-university fa-3x text-muted"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Back to Dashboard -->
+    <div class="row mt-4">
+        <div class="col-12 text-center">
+            <a href="{{ url_for('main.dashboard') }}" class="btn btn-primary btn-lg">
+                <i class="fas fa-tachometer-alt me-2"></i>Back to Dashboard
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

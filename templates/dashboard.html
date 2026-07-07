@@ -1,0 +1,253 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mt-4">
+    <!-- Page Header -->
+    <div class="row mb-4">
+        <div class="col">
+            <h1 class="display-5 fw-bold text-primary">
+                <i class="fas fa-tachometer-alt me-2"></i>System Dashboard
+            </h1>
+            <p class="lead">Real-time monitoring and system overview</p>
+        </div>
+    </div>
+
+    <!-- Quick Stats Cards -->
+    <div class="row mb-4">
+        <!-- Model Status Card -->
+        <div class="col-md-3 mb-3">
+            <div class="card border-{% if model_loaded %}success{% else %}warning{% endif %}">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h6 class="card-title text-muted">Model Status</h6>
+                            <h3 class="mb-0">
+                                {% if model_loaded %}
+                                <span class="text-success">Active</span>
+                                {% else %}
+                                <span class="text-warning">Inactive</span>
+                                {% endif %}
+                            </h3>
+                        </div>
+                        <div class="align-self-center">
+                            {% if model_loaded %}
+                            <i class="fas fa-check-circle fa-2x text-success"></i>
+                            {% else %}
+                            <i class="fas fa-exclamation-triangle fa-2x text-warning"></i>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Detection Accuracy -->
+        <div class="col-md-3 mb-3">
+            <div class="card border-info">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h6 class="card-title text-muted">Detection Accuracy</h6>
+                            <h3 class="mb-0 text-info">{{ stats.accuracy }}</h3>
+                        </div>
+                        <div class="align-self-center">
+                            <i class="fas fa-bullseye fa-2x text-info"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Total Detections -->
+        <div class="col-md-3 mb-3">
+            <div class="card border-primary">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h6 class="card-title text-muted">Today's Detections</h6>
+                            <h3 class="mb-0 text-primary">{{ stats.detections_today }}</h3>
+                        </div>
+                        <div class="align-self-center">
+                            <i class="fas fa-chart-line fa-2x text-primary"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- False Positive Rate -->
+        <div class="col-md-3 mb-3">
+            <div class="card border-success">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h6 class="card-title text-muted">False Positive Rate</h6>
+                            <h3 class="mb-0 text-success">{{ stats.false_positive_rate }}</h3>
+                        </div>
+                        <div class="align-self-center">
+                            <i class="fas fa-shield-alt fa-2x text-success"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Action Cards -->
+    <div class="row">
+        <!-- Live Detection Card -->
+        <div class="col-md-6 mb-4">
+            <div class="card h-100">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-camera me-2"></i>Live Detection
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <p class="card-text">
+                        Start real-time face anti-spoofing detection using your webcam. 
+                        The system will analyze live video feed and detect spoofing attempts.
+                    </p>
+                    <div class="mt-4">
+                        {% if model_loaded %}
+                        <a href="{{ url_for('main.live_detection') }}" class="btn btn-primary btn-lg w-100">
+                            <i class="fas fa-play-circle me-2"></i>Start Live Detection
+                        </a>
+                        {% else %}
+                        <div class="alert alert-warning">
+                            <i class="fas fa-exclamation-triangle me-2"></i>
+                            Please load or train the model first.
+                        </div>
+                        <a href="{{ url_for('main.train_model_page') }}" class="btn btn-warning btn-lg w-100">
+                            <i class="fas fa-brain me-2"></i>Train Model
+                        </a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Model Management Card -->
+        <div class="col-md-6 mb-4">
+            <div class="card h-100">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-brain me-2"></i>Model Management
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <p class="card-text">
+                        Manage your AI model. Train a new model or load an existing one 
+                        for face anti-spoofing detection.
+                    </p>
+                    <div class="mt-4">
+                        <div class="d-grid gap-2">
+                            {% if not model_loaded %}
+                            <button onclick="loadModel()" class="btn btn-success">
+                                <i class="fas fa-download me-2"></i>Load Model
+                            </button>
+                            {% endif %}
+                            <a href="{{ url_for('main.train_model_page') }}" class="btn btn-warning">
+                                <i class="fas fa-cogs me-2"></i>Train New Model
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- System Information -->
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-info-circle me-2"></i>System Information
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <table class="table table-borderless">
+                                <tr>
+                                    <td><strong>System Version:</strong></td>
+                                    <td>v2.1.0</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Framework:</strong></td>
+                                    <td>Flask + TensorFlow</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Model Architecture:</strong></td>
+                                    <td>CNN with MobileNetV2</td>
+                                </tr>
+                            </table>
+                        </div>
+                        <div class="col-md-6">
+                            <table class="table table-borderless">
+                                <tr>
+                                    <td><strong>Input Size:</strong></td>
+                                    <td>128x128 pixels</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Detection Speed:</strong></td>
+                                    <td>< 0.5 seconds</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Last Update:</strong></td>
+                                    <td>Just now</td>
+                                </tr>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Model loading function
+function loadModel() {
+    const button = event.target;
+    const originalText = button.innerHTML;
+    
+    button.innerHTML = '<span class="loading-spinner me-2"></span>Loading Model...';
+    button.disabled = true;
+    
+    fetch('/api/load-model', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        showNotification(data.message, data.status);
+        
+        if (data.status === 'success') {
+            setTimeout(() => {
+                window.location.reload();
+            }, 2000);
+        }
+    })
+    .catch(error => {
+        console.error('Error loading model:', error);
+        showNotification('Error loading model', 'error');
+    })
+    .finally(() => {
+        button.innerHTML = originalText;
+        button.disabled = false;
+    });
+}
+
+// Notification function
+function showNotification(message, type = 'info') {
+    // Simple alert for now - you can enhance this with toast notifications
+    alert(`${type.toUpperCase()}: ${message}`);
+}
+</script>
+{% endblock %}

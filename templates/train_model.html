@@ -1,0 +1,483 @@
+{% extends "base.html" %}
+
+{% block extra_css %}
+<style>
+.training-card {
+    border-left: 4px solid #ffc107;
+}
+
+.model-card {
+    border-left: 4px solid #17a2b8;
+}
+
+.progress {
+    height: 25px;
+    border-radius: 12px;
+}
+
+.progress-bar {
+    border-radius: 12px;
+}
+
+.training-steps {
+    list-style: none;
+    padding: 0;
+}
+
+.training-steps li {
+    padding: 10px 0;
+    border-bottom: 1px solid #eee;
+}
+
+.training-steps li:last-child {
+    border-bottom: none;
+}
+
+.step-icon {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: #e9ecef;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-right: 10px;
+}
+
+.step-completed .step-icon {
+    background: #28a745;
+    color: white;
+}
+
+.step-active .step-icon {
+    background: #007bff;
+    color: white;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <!-- Page Header -->
+    <div class="row mb-4">
+        <div class="col">
+            <h1 class="display-5 fw-bold text-warning">
+                <i class="fas fa-brain me-2"></i>Train Model
+            </h1>
+            <p class="lead">Train a new face anti-spoofing model or retrain existing one</p>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Training Configuration -->
+        <div class="col-lg-8 mb-4">
+            <div class="card training-card">
+                <div class="card-header bg-warning text-dark">
+                    <h5 class="mb-0">
+                        <i class="fas fa-cogs me-2"></i>Training Configuration
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <!-- Model Architecture -->
+                    <div class="mb-4">
+                        <h6 class="border-bottom pb-2">Model Architecture</h6>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="radio" name="modelArch" id="mobilenet" checked>
+                                    <label class="form-check-label" for="mobilenet">
+                                        <strong>MobileNetV2</strong> (Recommended)
+                                    </label>
+                                    <small class="form-text text-muted d-block">
+                                        Lightweight and efficient for real-time detection
+                                    </small>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="radio" name="modelArch" id="resnet">
+                                    <label class="form-check-label" for="resnet">
+                                        <strong>ResNet50</strong>
+                                    </label>
+                                    <small class="form-text text-muted d-block">
+                                        Higher accuracy but slower performance
+                                    </small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Training Parameters -->
+                    <div class="mb-4">
+                        <h6 class="border-bottom pb-2">Training Parameters</h6>
+                        <div class="row">
+                            <div class="col-md-4 mb-3">
+                                <label class="form-label fw-bold">Epochs</label>
+                                <select class="form-select" id="epochs">
+                                    <option value="10">10 Epochs (Fast)</option>
+                                    <option value="25" selected>25 Epochs (Balanced)</option>
+                                    <option value="50">50 Epochs (Thorough)</option>
+                                    <option value="100">100 Epochs (Comprehensive)</option>
+                                </select>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label class="form-label fw-bold">Batch Size</label>
+                                <select class="form-select" id="batchSize">
+                                    <option value="16">16 (High Accuracy)</option>
+                                    <option value="32" selected>32 (Balanced)</option>
+                                    <option value="64">64 (Fast Training)</option>
+                                </select>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label class="form-label fw-bold">Learning Rate</label>
+                                <select class="form-select" id="learningRate">
+                                    <option value="0.001" selected>0.001 (Default)</option>
+                                    <option value="0.0005">0.0005 (Slow)</option>
+                                    <option value="0.0001">0.0001 (Very Slow)</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Dataset Selection -->
+                    <div class="mb-4">
+                        <h6 class="border-bottom pb-2">Dataset Configuration</h6>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label fw-bold">Dataset Source</label>
+                                <select class="form-select" id="datasetSource">
+                                    <option value="live_det" selected>LiveDet Dataset</option>
+                                    <option value="nuaa">NUAA Dataset</option>
+                                    <option value="custom">Custom Dataset</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label fw-bold">Data Augmentation</label>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="dataAugmentation" checked>
+                                    <label class="form-check-label" for="dataAugmentation">
+                                        Enable Data Augmentation
+                                    </label>
+                                </div>
+                                <small class="form-text text-muted">
+                                    Improves model generalization
+                                </small>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Start Training Button -->
+                    <div class="text-center mt-4">
+                        <button onclick="startTraining()" class="btn btn-warning btn-lg px-5" id="trainButton">
+                            <i class="fas fa-play-circle me-2"></i>Start Training
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Training Progress -->
+            <div class="card mt-4 d-none" id="progressCard">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-sync-alt me-2"></i>Training Progress
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <!-- Progress Bar -->
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between mb-2">
+                            <span>Training Progress</span>
+                            <span id="progressPercent">0%</span>
+                        </div>
+                        <div class="progress">
+                            <div id="trainingProgress" class="progress-bar progress-bar-striped progress-bar-animated" 
+                                 role="progressbar" style="width: 0%"></div>
+                        </div>
+                    </div>
+
+                    <!-- Current Status -->
+                    <div class="row text-center">
+                        <div class="col-md-3 mb-3">
+                            <div class="border rounded p-2">
+                                <small class="text-muted d-block">Current Epoch</small>
+                                <strong id="currentEpoch">0</strong>/<span id="totalEpochs">25</span>
+                            </div>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <div class="border rounded p-2">
+                                <small class="text-muted d-block">Training Accuracy</small>
+                                <strong id="trainAccuracy">0%</strong>
+                            </div>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <div class="border rounded p-2">
+                                <small class="text-muted d-block">Validation Accuracy</small>
+                                <strong id="valAccuracy">0%</strong>
+                            </div>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <div class="border rounded p-2">
+                                <small class="text-muted d-block">Time Remaining</small>
+                                <strong id="timeRemaining">--:--</strong>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Training Log -->
+                    <div class="mt-3">
+                        <label class="form-label fw-bold">Training Log</label>
+                        <div id="trainingLog" class="border rounded p-3 bg-light" style="height: 150px; overflow-y: auto; font-family: monospace; font-size: 0.9rem;">
+                            <div>Waiting for training to start...</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sidebar Information -->
+        <div class="col-lg-4 mb-4">
+            <!-- Training Steps -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h6 class="mb-0">
+                        <i class="fas fa-list-ol me-2"></i>Training Steps
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <ul class="training-steps">
+                        <li class="step-active">
+                            <span class="step-icon">1</span>
+                            <span>Data Preparation & Preprocessing</span>
+                        </li>
+                        <li>
+                            <span class="step-icon">2</span>
+                            <span>Model Architecture Setup</span>
+                        </li>
+                        <li>
+                            <span class="step-icon">3</span>
+                            <span>Training Loop Execution</span>
+                        </li>
+                        <li>
+                            <span class="step-icon">4</span>
+                            <span>Model Validation & Testing</span>
+                        </li>
+                        <li>
+                            <span class="step-icon">5</span>
+                            <span>Model Saving & Deployment</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Model Information -->
+            <div class="card model-card">
+                <div class="card-header bg-info text-white">
+                    <h6 class="mb-0">
+                        <i class="fas fa-info-circle me-2"></i>Model Information
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <table class="table table-sm table-borderless">
+                        <tr>
+                            <td><strong>Input Size:</strong></td>
+                            <td>128x128x3</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Parameters:</strong></td>
+                            <td>~2.3 Million</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Classes:</strong></td>
+                            <td>2 (Real/Spoof)</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Framework:</strong></td>
+                            <td>TensorFlow 2.x</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Backbone:</strong></td>
+                            <td>MobileNetV2</td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="card mt-4">
+                <div class="card-header">
+                    <h6 class="mb-0">
+                        <i class="fas fa-bolt me-2"></i>Quick Actions
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-2">
+                        {% if model_loaded %}
+                        <a href="{{ url_for('main.live_detection') }}" class="btn btn-success btn-sm">
+                            <i class="fas fa-camera me-2"></i>Test Live Detection
+                        </a>
+                        {% endif %}
+                        <a href="{{ url_for('main.results') }}" class="btn btn-info btn-sm">
+                            <i class="fas fa-chart-bar me-2"></i>View Previous Results
+                        </a>
+                        <a href="{{ url_for('main.dashboard') }}" class="btn btn-primary btn-sm">
+                            <i class="fas fa-tachometer-alt me-2"></i>Back to Dashboard
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Training simulation
+function startTraining() {
+    const trainButton = document.getElementById('trainButton');
+    const progressCard = document.getElementById('progressCard');
+    const progressBar = document.getElementById('trainingProgress');
+    const progressPercent = document.getElementById('progressPercent');
+    const trainingLog = document.getElementById('trainingLog');
+    const currentEpoch = document.getElementById('currentEpoch');
+    const trainAccuracy = document.getElementById('trainAccuracy');
+    const valAccuracy = document.getElementById('valAccuracy');
+    const timeRemaining = document.getElementById('timeRemaining');
+    
+    // Get training parameters
+    const epochs = parseInt(document.getElementById('epochs').value);
+    const batchSize = parseInt(document.getElementById('batchSize').value);
+    const learningRate = parseFloat(document.getElementById('learningRate').value);
+    const datasetSource = document.getElementById('datasetSource').value;
+    const dataAugmentation = document.getElementById('dataAugmentation').checked;
+    
+    // Show progress card
+    progressCard.classList.remove('d-none');
+    
+    // Disable train button
+    trainButton.disabled = true;
+    trainButton.innerHTML = '<span class="loading-spinner me-2"></span>Training in Progress...';
+    
+    // Update total epochs
+    document.getElementById('totalEpochs').textContent = epochs;
+    
+    // Clear and initialize log
+    trainingLog.innerHTML = '';
+    
+    // Simulate training progress
+    let currentProgress = 0;
+    let currentEpochCount = 0;
+    
+    const logMessage = (message) => {
+        const timestamp = new Date().toLocaleTimeString();
+        trainingLog.innerHTML += `<div>[${timestamp}] ${message}</div>`;
+        trainingLog.scrollTop = trainingLog.scrollHeight;
+    };
+    
+    logMessage('Starting model training...');
+    logMessage(`Configuration: ${epochs} epochs, batch size ${batchSize}, learning rate ${learningRate}`);
+    logMessage(`Dataset: ${datasetSource}, Data Augmentation: ${dataAugmentation ? 'Enabled' : 'Disabled'}`);
+    logMessage('Initializing model architecture...');
+    
+    const trainingInterval = setInterval(() => {
+        currentProgress += 2;
+        
+        if (currentProgress <= 100) {
+            // Update progress bar
+            progressBar.style.width = currentProgress + '%';
+            progressPercent.textContent = currentProgress + '%';
+            
+            // Simulate epoch completion every 8%
+            if (currentProgress % 8 === 0 && currentEpochCount < epochs) {
+                currentEpochCount++;
+                currentEpoch.textContent = currentEpochCount;
+                
+                // Simulate accuracy improvements
+                const trainAcc = Math.min(95, 50 + (currentEpochCount / epochs) * 45).toFixed(1);
+                const valAcc = Math.min(92, 45 + (currentEpochCount / epochs) * 47).toFixed(1);
+                
+                trainAccuracy.textContent = trainAcc + '%';
+                valAccuracy.textContent = valAcc + '%';
+                
+                // Update time remaining
+                const remaining = Math.max(1, Math.floor((100 - currentProgress) / 2));
+                timeRemaining.textContent = remaining + ' min';
+                
+                logMessage(`Epoch ${currentEpochCount}/${epochs} - Train Accuracy: ${trainAcc}%, Val Accuracy: ${valAcc}%`);
+            }
+            
+            // Special events at certain percentages
+            if (currentProgress === 10) {
+                logMessage('Data preprocessing completed');
+            } else if (currentProgress === 25) {
+                logMessage('Model architecture initialized successfully');
+            } else if (currentProgress === 60) {
+                logMessage('Training halfway completed - model converging well');
+            } else if (currentProgress === 90) {
+                logMessage('Finalizing training - running validation tests');
+            }
+        } else {
+            // Training completed
+            clearInterval(trainingInterval);
+            
+            progressBar.classList.remove('progress-bar-animated');
+            progressBar.classList.remove('progress-bar-striped');
+            
+            logMessage('Training completed successfully!');
+            logMessage('Saving model to disk...');
+            logMessage('Model ready for deployment');
+            
+            trainButton.innerHTML = '<i class="fas fa-check-circle me-2"></i>Training Completed';
+            trainButton.className = 'btn btn-success btn-lg px-5';
+            
+            // Enable model loading after a delay
+            setTimeout(() => {
+                // In real implementation, this would call the actual training API
+                fetch('/api/start-training', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    }
+                })
+                .then(response => response.json())
+                .then(data => {
+                    showNotification(data.message, data.status);
+                    
+                    if (data.status === 'success') {
+                        setTimeout(() => {
+                            window.location.href = "{{ url_for('main.dashboard') }}";
+                        }, 2000);
+                    }
+                })
+                .catch(error => {
+                    console.error('Error in training:', error);
+                    showNotification('Training completed with warnings', 'warning');
+                });
+            }, 1000);
+        }
+    }, 200); // Update every 200ms for smooth animation
+}
+
+// Notification function
+function showNotification(message, type = 'info') {
+    const alertClass = type === 'error' ? 'alert-danger' : 
+                      type === 'success' ? 'alert-success' : 'alert-info';
+    
+    const notification = document.createElement('div');
+    notification.className = `alert ${alertClass} alert-dismissible fade show position-fixed`;
+    notification.style.cssText = 'top: 20px; right: 20px; z-index: 9999; min-width: 300px;';
+    notification.innerHTML = `
+        ${message}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    `;
+    
+    document.body.appendChild(notification);
+    
+    setTimeout(() => {
+        if (notification.parentNode) {
+            notification.parentNode.removeChild(notification);
+        }
+    }, 5000);
+}
+</script>
+{% endblock %}

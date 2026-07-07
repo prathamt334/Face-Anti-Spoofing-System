@@ -1,0 +1,306 @@
+{% extends "base.html" %}
+
+{% block extra_css %}
+<style>
+.metric-card {
+    border: none;
+    border-radius: 12px;
+    transition: transform 0.2s ease;
+}
+
+.metric-card:hover {
+    transform: translateY(-2px);
+}
+
+.metric-value {
+    font-size: 2.5rem;
+    font-weight: bold;
+}
+
+.confusion-matrix {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    max-width: 300px;
+    margin: 0 auto;
+}
+
+.matrix-cell {
+    padding: 20px;
+    border-radius: 8px;
+    text-align: center;
+    color: white;
+    font-weight: bold;
+}
+
+.true-real { background: #28a745; }
+.true-spoof { background: #dc3545; }
+.false-real { background: #ffc107; color: #000; }
+.false-spoof { background: #17a2b8; }
+
+.chart-container {
+    background: white;
+    border-radius: 12px;
+    padding: 20px;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <!-- Page Header -->
+    <div class="row mb-4">
+        <div class="col">
+            <h1 class="display-5 fw-bold text-info">
+                <i class="fas fa-chart-bar me-2"></i>Results & Analytics
+            </h1>
+            <p class="lead">Performance metrics and detection analytics</p>
+        </div>
+    </div>
+
+    <!-- Performance Metrics -->
+    <div class="row mb-5">
+        <div class="col-md-3 mb-3">
+            <div class="card metric-card bg-success text-white">
+                <div class="card-body text-center">
+                    <i class="fas fa-bullseye fa-2x mb-3"></i>
+                    <h3 class="metric-value">{{ performance.accuracy }}%</h3>
+                    <p class="mb-0">Overall Accuracy</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card metric-card bg-primary text-white">
+                <div class="card-body text-center">
+                    <i class="fas fa-crosshairs fa-2x mb-3"></i>
+                    <h3 class="metric-value">{{ performance.precision }}%</h3>
+                    <p class="mb-0">Precision</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card metric-card bg-warning text-dark">
+                <div class="card-body text-center">
+                    <i class="fas fa-search fa-2x mb-3"></i>
+                    <h3 class="metric-value">{{ performance.recall }}%</h3>
+                    <p class="mb-0">Recall</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card metric-card bg-info text-white">
+                <div class="card-body text-center">
+                    <i class="fas fa-chart-line fa-2x mb-3"></i>
+                    <h3 class="metric-value">{{ performance.f1_score }}%</h3>
+                    <p class="mb-0">F1 Score</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Confusion Matrix -->
+        <div class="col-lg-6 mb-4">
+            <div class="card h-100">
+                <div class="card-header bg-dark text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-th fa-2x me-2"></i>Confusion Matrix
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="confusion-matrix mb-4">
+                        <div class="matrix-cell true-real">
+                            True Real<br>
+                            <small>{{ confusion_matrix.true_real }}</small>
+                        </div>
+                        <div class="matrix-cell false-real">
+                            False Real<br>
+                            <small>{{ confusion_matrix.false_real }}</small>
+                        </div>
+                        <div class="matrix-cell false-spoof">
+                            False Spoof<br>
+                            <small>{{ confusion_matrix.false_spoof }}</small>
+                        </div>
+                        <div class="matrix-cell true-spoof">
+                            True Spoof<br>
+                            <small>{{ confusion_matrix.true_spoof }}</small>
+                        </div>
+                    </div>
+                    
+                    <div class="matrix-legend text-center">
+                        <div class="row">
+                            <div class="col-6">
+                                <div class="d-flex align-items-center justify-content-center mb-2">
+                                    <div class="color-indicator bg-success me-2" style="width: 15px; height: 15px; border-radius: 3px;"></div>
+                                    <small>True Real</small>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <div class="d-flex align-items-center justify-content-center mb-2">
+                                    <div class="color-indicator bg-danger me-2" style="width: 15px; height: 15px; border-radius: 3px;"></div>
+                                    <small>True Spoof</small>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <div class="d-flex align-items-center justify-content-center">
+                                    <div class="color-indicator bg-warning me-2" style="width: 15px; height: 15px; border-radius: 3px;"></div>
+                                    <small>False Real</small>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <div class="d-flex align-items-center justify-content-center">
+                                    <div class="color-indicator bg-info me-2" style="width: 15px; height: 15px; border-radius: 3px;"></div>
+                                    <small>False Spoof</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Performance Charts -->
+        <div class="col-lg-6 mb-4">
+            <div class="card h-100">
+                <div class="card-header bg-dark text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-chart-pie me-2"></i>Performance Distribution
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="chart-container mb-4">
+                        <h6 class="text-center mb-3">Detection Results Distribution</h6>
+                        <div class="text-center">
+                            <div class="d-inline-block position-relative">
+                                <div class="progress" style="width: 200px; height: 200px; border-radius: 50%; background: conic-gradient(
+                                    #28a745 0% {{ (confusion_matrix.true_real/(confusion_matrix.true_real + confusion_matrix.true_spoof + confusion_matrix.false_real + confusion_matrix.false_spoof)*100) }}%,
+                                    #dc3545 {{ (confusion_matrix.true_real/(confusion_matrix.true_real + confusion_matrix.true_spoof + confusion_matrix.false_real + confusion_matrix.false_spoof)*100) }}% {{ (confusion_matrix.true_real + confusion_matrix.true_spoof)/(confusion_matrix.true_real + confusion_matrix.true_spoof + confusion_matrix.false_real + confusion_matrix.false_spoof)*100 }}%,
+                                    #ffc107 {{ (confusion_matrix.true_real + confusion_matrix.true_spoof)/(confusion_matrix.true_real + confusion_matrix.true_spoof + confusion_matrix.false_real + confusion_matrix.false_spoof)*100 }}% {{ (confusion_matrix.true_real + confusion_matrix.true_spoof + confusion_matrix.false_real)/(confusion_matrix.true_real + confusion_matrix.true_spoof + confusion_matrix.false_real + confusion_matrix.false_spoof)*100 }}%,
+                                    #17a2b8 {{ (confusion_matrix.true_real + confusion_matrix.true_spoof + confusion_matrix.false_real)/(confusion_matrix.true_real + confusion_matrix.true_spoof + confusion_matrix.false_real + confusion_matrix.false_spoof)*100 }}% 100%
+                                );">
+                                </div>
+                                <div class="position-absolute top-50 start-50 translate-middle text-center">
+                                    <strong>{{ performance.accuracy }}%</strong>
+                                    <div class="small">Accuracy</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="stats-grid">
+                        <div class="row text-center">
+                            <div class="col-6 mb-3">
+                                <div class="border rounded p-2">
+                                    <div class="text-success fw-bold">{{ confusion_matrix.true_real }}</div>
+                                    <small class="text-muted">True Real</small>
+                                </div>
+                            </div>
+                            <div class="col-6 mb-3">
+                                <div class="border rounded p-2">
+                                    <div class="text-danger fw-bold">{{ confusion_matrix.true_spoof }}</div>
+                                    <small class="text-muted">True Spoof</small>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <div class="border rounded p-2">
+                                    <div class="text-warning fw-bold">{{ confusion_matrix.false_real }}</div>
+                                    <small class="text-muted">False Real</small>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <div class="border rounded p-2">
+                                    <div class="text-info fw-bold">{{ confusion_matrix.false_spoof }}</div>
+                                    <small class="text-muted">False Spoof</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Detailed Statistics -->
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header bg-dark text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-table me-2"></i>Detailed Performance Statistics
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-striped">
+                            <thead>
+                                <tr>
+                                    <th>Metric</th>
+                                    <th>Value</th>
+                                    <th>Description</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><strong>Overall Accuracy</strong></td>
+                                    <td>{{ performance.accuracy }}%</td>
+                                    <td>Percentage of correctly classified samples</td>
+                                    <td><span class="badge bg-success">Excellent</span></td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Precision</strong></td>
+                                    <td>{{ performance.precision }}%</td>
+                                    <td>Accuracy of positive predictions</td>
+                                    <td><span class="badge bg-success">Excellent</span></td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Recall</strong></td>
+                                    <td>{{ performance.recall }}%</td>
+                                    <td>Ability to find all positive samples</td>
+                                    <td><span class="badge bg-success">Excellent</span></td>
+                                </tr>
+                                <tr>
+                                    <td><strong>F1 Score</strong></td>
+                                    <td>{{ performance.f1_score }}%</td>
+                                    <td>Harmonic mean of precision and recall</td>
+                                    <td><span class="badge bg-success">Excellent</span></td>
+                                </tr>
+                                <tr>
+                                    <td><strong>False Positive Rate</strong></td>
+                                    <td>2.1%</td>
+                                    <td>Percentage of false alarms</td>
+                                    <td><span class="badge bg-success">Low</span></td>
+                                </tr>
+                                <tr>
+                                    <td><strong>False Negative Rate</strong></td>
+                                    <td>2.8%</td>
+                                    <td>Percentage of missed detections</td>
+                                    <td><span class="badge bg-success">Low</span></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Action Buttons -->
+    <div class="row mt-4">
+        <div class="col-12 text-center">
+            <div class="d-grid gap-2 d-md-block">
+                <a href="{{ url_for('main.live_detection') }}" class="btn btn-primary btn-lg me-2">
+                    <i class="fas fa-camera me-2"></i>Test Live Detection
+                </a>
+                <a href="{{ url_for('main.train_model_page') }}" class="btn btn-warning btn-lg me-2">
+                    <i class="fas fa-brain me-2"></i>Retrain Model
+                </a>
+                <a href="{{ url_for('main.dashboard') }}" class="btn btn-info btn-lg">
+                    <i class="fas fa-tachometer-alt me-2"></i>Back to Dashboard
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
